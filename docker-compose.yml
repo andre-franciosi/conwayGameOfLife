@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  app:
+    user: root
+    build: .
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    command: npm start
+
+  compiler:
+    user: root
+    build: .
+    volumes:
+      - .:/app
+    command: >
+      emcc cpp/main.cpp 
+      -o public/module.js 
+      -s EXPORTED_FUNCTIONS='["_initGame", "_getBoard", "_step", "_malloc", "_free"]' 
+      -s EXPORTED_RUNTIME_METHODS='["ccall", "cwrap"]' 
+      -s MODULARIZE=1 
+      -s EXPORT_NAME="createModule"
+      -s ALLOW_MEMORY_GROWTH=1
